@@ -34,6 +34,8 @@ export function V3ThemeChrome({ pathname }: V3ThemeChromeProps) {
   };
 
   const isHome = pathname === '/';
+  // Home carries its own theme dot.
+  if (isHome) return null;
 
   return (
     <div className={[styles.bar, isHome ? styles.barHome : ''].filter(Boolean).join(' ')}>

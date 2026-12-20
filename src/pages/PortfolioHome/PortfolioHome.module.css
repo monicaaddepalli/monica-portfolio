@@ -1,261 +1,220 @@
+/* Home, from the Figma "Home" frame (v4.0). Tokens mirror the file's Portfolio tokens. */
 .page {
-  --primary: var(--Default);
-  --card: 300px;
-  --image: 400px;
-  --gap: 8px;
-  --pad: 16px;
-  min-height: 100dvh;
-  background: var(--Background);
-  color: var(--Default);
-  font-family: Switzer, sans-serif;
-}
+  --bg: #06080b;
+  --dot: #121418;
+  --text: #c3c9d1;
+  --text-strong: #e8ebef;
+  --text-muted: #8c95a1;
+  --pill: #121418;
+  --groove: #030405;
+  --ring: rgb(255 255 255 / 0.12);
+  --knob-fill: linear-gradient(180deg, #303238 0%, #1e2024 52%, #15161a 100%);
+  --knob-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 3px 5px -2px rgb(0 0 0 / 0.6);
+  --track-inset: inset 0 2px 3px -1px rgb(0 0 0 / 0.6);
 
-.shell {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  min-height: 100vh;
   min-height: 100dvh;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 16px 16px;
+  color: var(--text);
+  font-family: 'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
+  display: grid;
+  place-items: center;
+  padding: 96px 24px;
 }
 
-.header {
-  position: relative;
-  z-index: 2;
+:global(:root[data-theme='light']) .page {
+  --bg: #f6f7f8;
+  --dot: #e2e5e9;
+  --text: #3a4048;
+  --text-strong: #0b0d10;
+  --text-muted: #6b7480;
+  --pill: #ffffff;
+  --groove: #f3f4f6;
+  --ring: rgb(0 0 0 / 0.12);
+  --knob-fill: #06080b;
+  --knob-shadow: 0 3px 5px -2px rgb(0 0 0 / 0.35);
+  --track-inset: inset 0 2px 3px -1px rgb(0 0 0 / 0.18);
+}
+
+.top {
+  position: absolute;
+  top: 40px;
+  right: 40px;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 20px;
-  padding: 12px var(--pad) 0;
-}
-
-.intro {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 23.5rem;
-}
-
-@media (max-width: 809px) {
-  .header {
-    padding-right: calc(var(--pad) + 44px);
-  }
-
-  .intro {
-    max-width: none;
-  }
-
-  .page .bio {
-    max-width: none;
-    width: 100%;
-  }
-}
-
-.page ::selection {
-  background-color: var(--Default);
-  color: var(--Background);
-  -webkit-text-fill-color: var(--Background);
-}
-
-.page [data-style] {
-  margin: 0;
-}
-
-.name,
-.title {
-  text-transform: capitalize;
-  color: var(--Default);
-}
-
-.page .name {
-  font-weight: 400;
-}
-
-.page .bio {
-  max-width: 23.5rem;
-  font-weight: 400;
-  color: var(--Subtle);
-  -webkit-text-fill-color: var(--Subtle);
+  align-items: center;
+  gap: 24px;
 }
 
 .links {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
+  justify-content: flex-end;
+  gap: 20px;
 }
 
-.links .contactLink {
-  margin: 0;
-  font-weight: 400;
-  color: var(--Default) !important;
-  -webkit-text-fill-color: var(--Default) !important;
+.link {
+  font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
   text-decoration: none;
-  transition: color 0.15s ease, -webkit-text-fill-color 0.15s ease;
+  transition: color 160ms ease;
 }
 
-.contactLink:hover,
-.contactLink:visited:hover,
-.contactLink:active {
-  color: var(--Subtle) !important;
-  -webkit-text-fill-color: var(--Subtle) !important;
+.link:hover,
+.link:focus-visible {
+  color: var(--text-strong);
 }
 
-.stage {
-  display: block;
+/* Theme: a quiet dot that grows into a toggle on hover. */
+.toggle {
+  position: relative;
   flex: none;
-  overflow: visible;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--pill);
+  box-shadow: inset 0 0 0 1px var(--ring);
+  cursor: pointer;
+  transition:
+    width 220ms cubic-bezier(0.3, 0.9, 0.3, 1),
+    background-color 220ms ease;
 }
 
-.stage::-webkit-scrollbar {
-  display: none;
+.dot {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: opacity 160ms ease;
 }
 
-.projects {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 48px;
-  width: auto;
-  margin: 0;
-  padding: 80px var(--pad) 32px;
-  list-style: none;
+.knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--knob-fill);
+  box-shadow: var(--knob-shadow);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 160ms ease,
+    transform 220ms cubic-bezier(0.3, 0.9, 0.3, 1),
+    left 220ms cubic-bezier(0.3, 0.9, 0.3, 1);
 }
 
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-  max-width: 440px;
-  text-decoration: none;
-  animation: card-in 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(var(--enter) * 55ms);
+.toggle[data-theme-state='light'] .knob {
+  left: 32px;
 }
 
-@keyframes card-in {
-  from {
-    opacity: 0;
-    filter: blur(8px);
-    transform: translate3d(0, 400px, 0) scale(0.86);
-  }
+.toggle:hover,
+.toggle:focus-visible {
+  width: 56px;
+  background: var(--groove);
+  box-shadow:
+    inset 0 0 0 1px var(--ring),
+    var(--track-inset);
 }
 
-.media {
-  width: 100%;
-  aspect-ratio: 300 / 400;
-  overflow: hidden;
-  background: var(--Border);
+.toggle:hover .dot,
+.toggle:focus-visible .dot {
+  opacity: 0;
 }
 
-.image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
+.toggle:hover .knob,
+.toggle:focus-visible .knob {
+  opacity: 1;
   transform: scale(1);
-  transition: transform 0.5s cubic-bezier(0.12, 0.23, 0.31, 1);
 }
 
-.card:hover .image {
-  transform: scale(1.03);
+.toggle:focus-visible {
+  outline: 2px solid var(--text-muted);
+  outline-offset: 3px;
 }
 
-.meta {
-  display: grid;
-  grid-template-columns: 101px minmax(0, 1fr);
-  align-items: start;
+/* No hover on touch: show the toggle as is. */
+@media (hover: none) {
+  .toggle {
+    width: 56px;
+    background: var(--groove);
+    box-shadow:
+      inset 0 0 0 1px var(--ring),
+      var(--track-inset);
+  }
+  .dot {
+    opacity: 0;
+  }
+  .knob {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-.index {
-  margin-bottom: 0;
-  color: var(--Default);
+.intro {
+  width: min(560px, 100%);
 }
 
-.copy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+.name {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
 }
 
-.summary {
-  color: var(--Subtle);
-  -webkit-text-fill-color: var(--Subtle);
+.tagline {
+  margin-top: 6px;
+  font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: 0;
+  color: var(--text-muted);
 }
 
-@media (min-width: 810px) {
+.tree {
+  margin-top: 30px;
+  font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: 0;
+  color: var(--text-muted);
+  white-space: pre;
+  font-variant-ligatures: none;
+  overflow-x: auto;
+}
+
+@media (max-width: 640px) {
   .page {
-    --pad: 8px;
-    height: 100dvh;
-    overflow: hidden;
+    place-items: start center;
+    padding-top: 140px;
   }
-
-  .shell {
-    height: 100dvh;
-  }
-
-  .header {
-    position: absolute;
-    top: 8px;
-    right: var(--pad);
-    left: var(--pad);
-    flex-direction: row;
-    align-items: flex-start;
+  .top {
+    top: 20px;
+    right: 20px;
+    left: 20px;
     justify-content: space-between;
-    gap: 32px;
-    padding: 0;
+    gap: 16px;
   }
-
   .links {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    flex: none;
-    padding-top: 0;
-  }
-
-  .stage {
-    display: flex;
-    flex: 1;
-    align-items: safe center;
     justify-content: flex-start;
-    height: 100%;
-    min-height: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
-    overscroll-behavior: contain;
-    scrollbar-width: none;
+    gap: 14px;
   }
-
-  .projects {
-    flex-direction: row;
-    flex-wrap: nowrap;
-    align-items: flex-start;
-    gap: var(--gap);
-    width: max-content;
-    padding: 0 var(--pad);
-  }
-
-  .card {
-    flex: 0 0 var(--card);
-    width: var(--card);
-  }
-
-  .media {
-    width: 100%;
-    height: var(--image);
-    aspect-ratio: auto;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card {
-    animation: none;
-  }
-
-  .image {
-    transition: none;
+  .tree {
+    font-size: 13px;
   }
 }

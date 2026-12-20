@@ -1,183 +1,80 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
-import { Link } from 'react-router-dom';
-import { OptimizedImage } from '../../components/OptimizedImage';
+import { useLayoutEffect, useState } from 'react';
+import { applyTheme, getInitialTheme, toggleTheme, type Theme } from '../../lib/theme';
 import styles from './PortfolioHome.module.css';
 
-const contactLinks = [
+const navLinks = [
   {
-    label: 'Resume',
+    label: 'resume',
     href: 'https://www.monicaaddepalli.com/assets/monica-addepalli-resume.pdf?v=20260905-1',
     external: true,
   },
-  {
-    label: 'LinkedIn',
-    href: 'https://www.linkedin.com/in/monica-addepalli',
-    external: true,
-  },
-  {
-    label: 'Mail',
-    href: 'mailto:monicaaddepalli@gmail.com',
-    external: false,
-  },
-  {
-    label: 'Phone',
-    href: 'https://wa.me/919986892130?text=Hey%20there%21',
-    external: true,
-  },
+  { label: 'linkedin', href: 'https://www.linkedin.com/in/monica-addepalli', external: true },
+  { label: 'mail', href: 'mailto:monicaaddepalli@gmail.com', external: false },
+  { label: 'phone', href: 'https://wa.me/919986892130?text=Hey%20there%21', external: true },
 ];
 
-const photoVersion = '20261109-1';
+const experience = `~/experience
+└─> medibuddy/
+    ├── associate product designer
+    │   └── jun 2025 – sep 2026 · 1 yr 4 mos
+    └── product designer, internship
+        └── dec 2024 – may 2025 · 6 mos`;
 
-function photo(name: string) {
-  return {
-    image: `/assets/v3/home/${name}.png?v=${photoVersion}`,
-    width: 1086,
-    height: 1448,
-  };
+function hasStoredTheme() {
+  try {
+    const t = localStorage.getItem('theme');
+    return t === 'dark' || t === 'light';
+  } catch {
+    return false;
+  }
 }
 
-const projects = [
-  {
-    index: '01',
-    title: 'MB Pay',
-    summary: 'Making Healthcare Payments Rewarding',
-    path: '/work/mb-pay',
-    ...photo('mb-pay'),
-  },
-  {
-    index: '02',
-    title: 'In Clinic',
-    summary: 'Improving Doctor Booking Conversion To 32%',
-    path: '/work/inclinic-search-filters',
-    ...photo('inclinic'),
-  },
-  {
-    index: '03',
-    title: 'R2C - Reorder',
-    summary: 'Boosting 23% Cashless Adoption With Behavioural Design',
-    path: '/work/r2c-reorder',
-    ...photo('r2c'),
-  },
-  {
-    index: '04',
-    title: 'Mozaic Design System',
-    summary: 'Achieving Consistency At Scale Across Multi-Service B2B2C Platform',
-    path: '/work/mozaicds',
-    ...photo('mozaic'),
-  },
-  {
-    index: '05',
-    title: 'Vision Revamp',
-    summary: 'Rethinking how people use Vision Care',
-    path: '/work/vision-revamp',
-    ...photo('vision'),
-  },
-  {
-    index: '06',
-    title: 'Building a responsive typographic system',
-    summary: 'WRITING',
-    path: '/notes/responsive-typographic-system',
-    image: '/assets/v2/typography/hero.jpg?v=20261116-5',
-    width: 682,
-    height: 1024,
-  },
-  {
-    index: '07',
-    title: 'Building a design system component',
-    summary: 'WRITING',
-    path: '/notes/ds-component',
-    image: '/assets/v2/component-blog/hero.jpg',
-    width: 682,
-    height: 1024,
-  },
-];
-
 export function PortfolioHome() {
-  const stageRef = useRef<HTMLDivElement>(null);
+  const [theme, setTheme] = useState<Theme>(() => (hasStoredTheme() ? getInitialTheme() : 'dark'));
 
-
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
-
-    const onWheel = (event: WheelEvent) => {
-      if (stage.scrollWidth <= stage.clientWidth + 1) return;
-      const delta = Math.abs(event.deltaY) > Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
-      if (delta === 0) return;
-      event.preventDefault();
-      stage.scrollLeft += delta;
-    };
-
-    stage.addEventListener('wheel', onWheel, { passive: false });
-    return () => stage.removeEventListener('wheel', onWheel);
+  // The design opens dark; a stored choice still wins.
+  useLayoutEffect(() => {
+    const initial = hasStoredTheme() ? getInitialTheme() : 'dark';
+    applyTheme(initial);
+    setTheme(initial);
   }, []);
+
+  const isDark = theme === 'dark';
 
   return (
     <main className={styles.page}>
-      <div className={styles.shell}>
-        <header className={styles.header}>
-          <div className={styles.intro}>
-            <h1 className={styles.name} data-style="Large">
-              Monica
-            </h1>
-            <p className={styles.bio} data-style="Body">
-              Design Engineer and Serial Hobbyist
-            </p>
-          </div>
-          <nav className={styles.links} aria-label="Contact">
-            {contactLinks.map((link) => (
-              <a
-                key={link.label}
-                className={styles.contactLink}
-                data-style="Large"
-                data-header-link=""
-                href={link.href}
-                {...(link.external ? { target: '_blank', rel: 'noreferrer' } : {})}
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
-        </header>
-
-        <div className={styles.stage} ref={stageRef}>
-          <ul className={styles.projects}>
-          {projects.map((project, index) => (
-            <li key={project.path}>
-              <Link
-                className={styles.card}
-                style={{ '--enter': index } as CSSProperties}
-                to={project.path}
-              >
-                <div className={styles.media}>
-                  <OptimizedImage
-                    className={styles.image}
-                    src={project.image}
-                    alt=""
-                    width={project.width}
-                    height={project.height}
-                    priority={index < 2}
-                  />
-                </div>
-                <div className={styles.meta}>
-                  <span className={styles.index} data-style="Body Mono">
-                    ({project.index})
-                  </span>
-                  <div className={styles.copy}>
-                    <h2 className={styles.title} data-style="Body">
-                      {project.title}
-                    </h2>
-                    <p className={styles.summary} data-style="Body Mono">
-                      {project.summary}
-                    </p>
-                  </div>
-                </div>
-              </Link>
-            </li>
+      <header className={styles.top}>
+        <nav className={styles.links} aria-label="Contact">
+          {navLinks.map((link) => (
+            <a
+              key={link.label}
+              className={styles.link}
+              href={link.href}
+              {...(link.external ? { target: '_blank', rel: 'noreferrer' } : {})}
+            >
+              [{link.label}]
+            </a>
           ))}
-          </ul>
-        </div>
-      </div>
+        </nav>
+        <button
+          type="button"
+          className={styles.toggle}
+          data-theme-state={theme}
+          role="switch"
+          aria-checked={!isDark}
+          aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+          onClick={() => setTheme((current) => toggleTheme(current))}
+        >
+          <span className={styles.dot} aria-hidden="true" />
+          <span className={styles.knob} aria-hidden="true" />
+        </button>
+      </header>
+
+      <section className={styles.intro}>
+        <h1 className={styles.name}>Monica Addepalli</h1>
+        <p className={styles.tagline}>Product Designer &amp; Design Engineer</p>
+        <pre className={styles.tree}>{experience}</pre>
+      </section>
     </main>
   );
 }
